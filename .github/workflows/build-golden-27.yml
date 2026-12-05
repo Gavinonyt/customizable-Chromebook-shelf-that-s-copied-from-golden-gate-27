@@ -11,7 +11,7 @@ on:
       version:
         description: "Release version (numbers only, for example 1.0.0)"
         required: true
-        default: "1.0.0"
+        default: "1.0.1"
         type: string
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
     env:
-      RELEASE_VERSION: ${{ inputs.version || '1.0.0' }}
+      RELEASE_VERSION: ${{ inputs.version || '1.0.1' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -58,6 +58,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$PROJECT_DIR/app/src/main/java/com/golden27/app"
           cp app-source/MainActivity.java "$PROJECT_DIR/app/src/main/java/com/golden27/app/MainActivity.java"
+          mkdir -p "$PROJECT_DIR/app/src/main/assets"
+          cp app-source/golden_27.html "$PROJECT_DIR/app/src/main/assets/golden_27.html"
 
       - name: Apply Golden 27 Apple-style app icon and release signing
         shell: bash
@@ -90,6 +92,8 @@ jobs:
               s = re.sub(r'android:roundIcon="[^"]+"', round_icon, s, count=1)
           else:
               s = s.replace("<application", "<application " + round_icon, 1)
+          if '<uses-permission android:name="android.permission.INTERNET" />' not in s:
+              s = s.replace("<manifest", '<manifest\n    <uses-permission android:name="android.permission.INTERNET" />', 1)
           if "<queries>" not in s:
               queries = """\n    <queries>\n        <intent>\n            <action android:name="android.intent.action.MAIN" />\n            <category android:name="android.intent.category.LAUNCHER" />\n        </intent>\n    </queries>\n"""
               s = s.replace("</manifest>", queries + "</manifest>")
