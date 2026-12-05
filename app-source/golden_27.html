@@ -7,9 +7,9 @@
 <style>
 :root{--accent:#a9c4ff;--glass:rgba(15,22,43,.72);--blur:22px;--dock-size:48px;--text:#f5f7ff}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
-body{background:#11182d;background-image:radial-gradient(ellipse at 20% 20%,#65739566,transparent 42%),linear-gradient(130deg,#080d20,#252e50 55%,#0a1022);background-size:cover;background-position:center}
-#menubar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#080c1dbd;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff18;font-size:11px;user-select:none}
-#menuleft,#menuright{display:flex;align-items:center;gap:13px}#brand{font-weight:750;letter-spacing:.3px}#menuright{gap:10px}
+body{background:#073bba;background-image:radial-gradient(ellipse at 78% 12%,#5aa8ff 0,transparent 32%),radial-gradient(ellipse at 20% 78%,#071b75 0,transparent 38%),linear-gradient(135deg,#061b77 0%,#0758d8 48%,#082b91 100%);background-size:cover;background-position:center}
+#menubar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#071b38a8;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff20;font-size:12px;user-select:none}
+#menuleft,#menuright{display:flex;align-items:center;gap:13px}#brand{font-weight:700;letter-spacing:.2px}#menuright{gap:10px}
 #workspace{position:absolute;inset:30px 0 0;overflow:auto;padding:16px 18px 95px}
 #canvas{position:relative;min-height:calc(100% - 2px);width:100%;border-radius:8px}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
@@ -19,7 +19,7 @@ body{background:#11182d;background-image:radial-gradient(ellipse at 20% 20%,#657
 .widget header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 10px;cursor:grab;user-select:none}
 .widget header b{font-size:12px}.widget header button{border:0;background:transparent;color:#dce6ff;cursor:pointer;font-size:15px;padding:0 3px}
 .widget .body{font-size:11px;color:#d3dcf2;line-height:1.55}.widget .big{font-size:28px;font-weight:300;color:white}.widget input,.widget textarea{max-width:100%;background:#ffffff12;border:1px solid #ffffff25;border-radius:7px;color:white;padding:7px}
-#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);min-height:64px;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ffffff35;border-radius:19px;background:#080d20b8;backdrop-filter:blur(28px);box-shadow:0 12px 42px #0008;z-index:3}
+#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);min-height:62px;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #ffffff38;border-radius:15px;background:#07152bd1;backdrop-filter:blur(20px);box-shadow:0 8px 28px #00112f66;z-index:3}
 #dock:empty{min-width:100px;justify-content:center}#dock:empty:after{content:"Empty dock";font-size:10px;color:#aab8d6}
 .dockapp{width:var(--dock-size);height:var(--dock-size);flex:none;border-radius:14px;border:1px solid #ffffff2b;background:linear-gradient(145deg,#ffffff3a,#ffffff0c);display:grid;place-items:center;color:white;font-size:22px;cursor:pointer;position:relative}
 .dockapp:hover{transform:translateY(-5px)}.dockapp img{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 1px 2px #0005)}.dockapp .remove{position:absolute;right:-5px;top:-7px;width:17px;height:17px;border-radius:50%;background:#a43b54;color:white;border:0;font-size:11px;display:none;cursor:pointer}.dockapp:hover .remove{display:block}
@@ -73,12 +73,12 @@ button:hover,.btn:hover{background:#34466f}button.primary{background:#4169ad;bor
 @media(max-width:600px){#osbar{padding:0 8px}#menuleft{gap:7px}#menuleft .menuitem:nth-of-type(n+3){display:none}#desktopIcons{right:7px;top:8px;grid-template-columns:repeat(2,70px)}.os-window{left:3%;top:7%;width:94vw;height:72vh}.os-sidebar{width:110px}.os-main{padding:12px}}
 </style></head>
 <body>
-<header id="menubar"><div id="menuleft"><span id="brand">◉ Golden 27</span><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div><div id="menuright"><span id="clock">Sun · 9:41</span><span>◉</span><span>⌁</span><span>▰</span><span>Wi‑Fi</span><span>100%</span></div></header>
+<header id="menubar"><div id="menuleft"><span id="brand">Golden 27</span><span class="menuitem" id="activitiesButton">Activities</span><span class="menuitem" id="appsButton">Applications</span><span class="menuitem" id="placesButton">Places</span></div><div id="menuright"><span id="clock">Sat · 9:41</span><span class="menuitem" id="notificationsButton">◉</span><span class="menuitem" id="controlButton">⌁</span><span>▰</span></div></header>
 <main id="workspace"><div id="canvas"><div id="empty"><div class="hint"><h1>Your desktop is empty</h1><p>Add widgets and app shortcuts, choose a wallpaper, and arrange Golden 27 your way.</p></div></div></div></main>
 <div id="desktopIcons">
-<button class="desktopIcon" data-open="finder"><img src="https://cdn.simpleicons.org/files/FFFFFF" alt=""><span>Macintosh HD</span></button>
-<button class="desktopIcon" data-open="apps"><img src="https://cdn.simpleicons.org/appstore/FFFFFF" alt=""><span>Applications</span></button>
-<button class="desktopIcon" data-open="settings"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt=""><span>System Settings</span></button>
+<button class="desktopIcon" data-open="files"><img src="https://cdn.simpleicons.org/files/FFFFFF" alt=""><span>Home</span></button>
+<button class="desktopIcon" data-open="apps"><img src="https://cdn.simpleicons.org/gnome/FFFFFF" alt=""><span>Applications</span></button>
+<button class="desktopIcon" data-open="settings"><img src="https://cdn.simpleicons.org/gnome/FFFFFF" alt=""><span>Settings</span></button>
 </div>
 <div id="windowLayer"></div>
 <section id="launcher"><h2>Applications</h2><input id="launchSearch" placeholder="Search apps…" autocomplete="off"><div id="launchGrid"></div></section>
@@ -89,7 +89,7 @@ button:hover,.btn:hover{background:#34466f}button.primary{background:#4169ad;bor
 <button class="controlTile" data-toggle="AirDrop">⇧ AirDrop<br><small>Contacts only</small></button>
 </div><p style="font-size:10px;margin:15px 0 2px">Display brightness</p><input id="ccBrightness" type="range" min="35" max="130" value="100"><p style="font-size:10px;margin:7px 0 2px">Sound</p><input id="ccSound" type="range" min="0" max="100" value="65"></section>
 <section id="notifications"><h3>Notification Center</h3><div style="padding:15px;border-radius:13px;background:#ffffff12;margin-bottom:9px"><b style="font-size:12px">No new notifications</b><p style="font-size:10px;color:#c4cfe2;margin:6px 0 0">You're all caught up.</p></div><div style="padding:15px;border-radius:13px;background:#ffffff12"><b style="font-size:12px">Golden 27</b><p style="font-size:10px;color:#c4cfe2;margin:6px 0 0">Your desktop is ready to customize.</p></div></section>
-<div id="osMenu"><button data-os="launch">Applications</button><button data-os="finder">Open Finder</button><button data-os="settings">System Settings</button><button data-os="about">About This Mac</button></div>\n<nav id="dock" aria-label="Golden 27 dock"></nav>
+<div id="osMenu"><button data-os="launch">Applications</button><button data-os="files">Open Files</button><button data-os="settings">System Settings</button><button data-os="about">About Golden 27</button></div>\n<nav id="dock" aria-label="Golden 27 dock"></nav>
 <div id="toolbar"><button id="customize" title="Customize">⚙</button><button id="addWidget" title="Add widget">＋</button></div>
 <aside id="panel"><h2>Customize Golden 27</h2><p class="sub">Build your desktop from an empty canvas.</p>
 <section class="group"><h3>Desktop appearance</h3>
@@ -156,6 +156,52 @@ document.addEventListener('click',e=>{if(!e.target.closest('#context'))$('contex
 $('context').onclick=e=>{let a=e.target.dataset.action;if(a==='add'){panel.classList.add('open');$('library').scrollIntoView({block:'nearest'})}if(a==='settings')panel.classList.add('open')};
 function tick(){let d=new Date();$('clock').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});document.querySelectorAll('[data-liveclock]').forEach(el=>el.textContent=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))}tick();setInterval(tick,1000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.classList.remove('open');$('context').style.display='none'}});
+
+/* Golden 27 desktop interactions */
+const desktopApps=[
+ {id:'files',name:'Files',icon:'files',description:'Browse your files',body:'<div class="filegrid"><div class="fileitem">📁<br>Documents</div><div class="fileitem">📁<br>Downloads</div><div class="fileitem">📁<br>Pictures</div><div class="fileitem">📁<br>Music</div></div>'},
+ {id:'settings',name:'Settings',icon:'gnome',description:'System preferences',body:'<h2>Settings</h2><p>Personalize your Golden 27 desktop.</p><div class="filegrid"><button class="fileitem" data-setting="appearance">🖥️<br>Appearance</button><button class="fileitem" data-setting="display">▣<br>Display</button><button class="fileitem" data-setting="sound">🔊<br>Sound</button><button class="fileitem" data-setting="about">ⓘ<br>About</button></div><div id="settingDetail" style="margin-top:18px"><b>Appearance</b><p>Choose a wallpaper, accent color, and dock layout from Customize.</p><button onclick="document.getElementById(\'customize\').click()">Open Personalization</button></div>'},
+ {id:'browser',name:'Web Browser',icon:'firefox',description:'Browse the web',body:'<h2>Web Browser</h2><p>Open a website in your browser.</p><input id="browserAddress" type="url" placeholder="https://example.com" style="width:100%;padding:10px;border:1px solid #bbc5d4;border-radius:7px"><button id="browserGo" style="margin-top:10px">Open website</button>'},
+ {id:'software',name:'Software',icon:'flathub',description:'Discover applications',body:'<h2>Software</h2><p>Application store shortcut</p><p>Browse apps from your device or open the web catalog.</p><button onclick="window.open(\'https://flathub.org/\',\'_blank\')">Browse applications</button>'},
+ {id:'weather',name:'Weather',icon:'weather',description:'Weather overview',body:'<h2>Weather</h2><p>Weather needs a location and live weather service to show real conditions. This preview does not invent a forecast.</p>'},
+ {id:'terminal',name:'Terminal',icon:'terminal',description:'Command line',body:'<h2>Terminal</h2><p>This companion app cannot open ChromeOS system terminal commands.</p><div style="padding:12px;background:#101827;color:#d8e4ff;border-radius:7px;font-family:monospace">golden27@desktop:~$ <span style="opacity:.65">Terminal preview</span></div>'},
+ {id:'music',name:'Music',icon:'spotify',description:'Listen to music',body:'<h2>Music</h2><p>Open your music service.</p><button onclick="window.open(\'https://open.spotify.com/\',\'_blank\')">Open Spotify</button>'},
+ {id:'about',name:'About Golden 27',icon:'info',description:'System information',body:'<h2>Golden 27</h2><p>Desktop companion for ChromeOS and Android.</p><p>Designed around a clean Linux desktop workflow.</p><p><b>Version</b> 1.1 preview</p>'}
+];
+function openDesktopApp(id){
+ if(id==='apps'||id==='launch'){ $('launcher').classList.toggle('open');$('launchSearch').focus();return; }
+ const app=desktopApps.find(x=>x.id===id)||desktopApps.find(x=>x.id==='about'); 
+ const win=document.createElement('section');win.className='os-window';
+ win.innerHTML='<div class="os-title"><div class="traffic"><button class="close" aria-label="Close"></button><button class="min" aria-label="Minimize"></button><button class="max" aria-label="Maximize"></button></div><strong>'+app.name+'</strong></div><div class="os-content"><div class="os-sidebar"><button>Overview</button><button>Recent</button><button>Favorites</button></div><div class="os-main">'+app.body+'</div></div>';
+ $('windowLayer').append(win);
+ const title=win.querySelector('.os-title');
+ title.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const x=e.clientX,y=e.clientY,r=win.getBoundingClientRect();const ox=r.left,oy=r.top;title.setPointerCapture(e.pointerId);function move(ev){win.style.left=Math.max(0,ox+ev.clientX-x)+'px';win.style.top=Math.max(34,oy+ev.clientY-y)+'px'}function stop(){title.removeEventListener('pointermove',move);title.removeEventListener('pointerup',stop)}title.addEventListener('pointermove',move);title.addEventListener('pointerup',stop)});
+ win.querySelector('.close').onclick=()=>win.remove();
+ win.querySelector('.min').onclick=()=>win.style.display='none';
+ win.querySelector('.max').onclick=()=>{win.style.left='2%';win.style.top='7%';win.style.width='96%';win.style.height='84%'};
+ const go=win.querySelector('#browserGo');if(go)go.onclick=()=>{let u=win.querySelector('#browserAddress').value.trim();if(u){if(!/^https?:\/\//i.test(u))u='https://'+u;window.open(u,'_blank','noopener')}};
+ win.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const detail=win.querySelector('#settingDetail');detail.innerHTML='<b>'+b.dataset.setting[0].toUpperCase()+b.dataset.setting.slice(1)+'</b><p>Use Customize to change the desktop appearance and dock.</p><button onclick="document.getElementById(\'customize\').click()">Open Personalization</button>'});
+}
+function renderLauncher(query=''){
+ const root=$('launchGrid');root.innerHTML='';
+ desktopApps.filter(a=>(a.name+' '+a.description).toLowerCase().includes(query.toLowerCase())).forEach(app=>{
+  const b=document.createElement('button');b.className='launchApp';b.innerHTML='<img src="https://cdn.simpleicons.org/'+app.icon+'/FFFFFF" alt=""><span>'+app.name+'</span>';b.onclick=()=>{ $('launcher').classList.remove('open');openDesktopApp(app.id)};root.append(b);
+ });
+ if(!root.children.length)root.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#c5d0e3;font-size:12px">No applications found</p>';
+}
+renderLauncher();
+$('launchSearch').addEventListener('input',e=>renderLauncher(e.target.value));
+$('activitiesButton').onclick=()=>{$('launcher').classList.toggle('open');renderLauncher();$('launchSearch').focus()};
+$('appsButton').onclick=()=>{$('launcher').classList.add('open');renderLauncher();$('launchSearch').focus()};
+$('placesButton').onclick=()=>openDesktopApp('files');
+$('controlButton').onclick=()=>{$('controlCenter').classList.toggle('open');$('notifications').classList.remove('open')};
+$('notificationsButton').onclick=()=>{$('notifications').classList.toggle('open');$('controlCenter').classList.remove('open')};
+document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{b.classList.toggle('active');const small=b.querySelector('small');if(small)small.textContent=b.classList.contains('active')?'On':'Off'});
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openDesktopApp(b.dataset.open));
+document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{ $('osMenu').classList.remove('open');openDesktopApp(b.dataset.os==='launch'?'apps':b.dataset.os)});
+$('brand').onclick=()=>{$('osMenu').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#osMenu')&&!e.target.closest('#brand'))$('osMenu').classList.remove('open');if(!e.target.closest('#launcher')&&!e.target.closest('#activitiesButton')&&!e.target.closest('#appsButton'))$('launcher').classList.remove('open')});
+
 updateEmpty();
 })();
 </script></body></html>
