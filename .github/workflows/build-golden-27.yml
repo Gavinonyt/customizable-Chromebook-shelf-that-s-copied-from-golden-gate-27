@@ -1,31 +1,35 @@
-name: Build Golden 27 Android APK
+name: Build and Release Golden 27 APK
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Golden-27-Android-App.zip"
-      - ".github/workflows/build-golden-27.yml"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (numbers only, for example 1.0.0)"
+        required: true
+        default: "1.0.0"
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Java 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
       - name: Extract Android project
         shell: bash
         run: |
@@ -33,21 +37,114 @@ jobs:
           test -f Golden-27-Android-App.zip
           mkdir -p extracted
           unzip -q Golden-27-Android-App.zip -d extracted
-          SETTINGS_FILE="$(find extracted -type f -name settings.gradle -print -quit)"
-          if [ -z "$SETTINGS_FILE" ]; then
-            SETTINGS_FILE="$(find extracted -type f -name settings.gradle.kts -print -quit)"
-          fi
+          SETTINGS_FILE="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
           if [ -z "$SETTINGS_FILE" ]; then
             echo "Could not find Gradle settings file in ZIP."
             find extracted -maxdepth 5 -type f | head -100
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$SETTINGS_FILE")" >> "$GITHUB_ENV"
-      - name: Build debug APK
-        run: gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
-      - name: Upload APK
+
+      - name: Apply Golden 27 Pear app icon and release signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANIFEST="$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+          RES="$PROJECT_DIR/app/src/main/res"
+          test -f "$MANIFEST"
+          mkdir -p "$RES/drawable"
+          cat > "$RES/drawable/ic_pear_logo.xml" <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="512" android:viewportHeight="512">
+              <path android:fillColor="#76502F" android:pathData="M258,117 C252,78 268,48 296,24 L316,39 C293,62 286,87 292,117 Z"/>
+              <path android:fillColor="#5EA94A" android:pathData="M284,82 C309,25 370,12 417,38 C405,94 354,127 296,101 Z"/>
+              <path android:fillColor="#B5EC63" android:pathData="M255,119 C216,113 184,145 176,185 C165,229 172,263 140,309 C103,362 96,413 121,452 C147,492 207,486 256,470 C305,486 365,492 391,452 C416,413 409,362 372,309 C340,263 347,229 336,185 C328,145 296,113 257,119 Z"/>
+              <path android:fillColor="#E8FFB9" android:pathData="M160,270 C143,310 137,354 143,390 C147,405 160,404 163,389 C160,349 168,311 181,280 Z"/>
+              <path android:fillColor="#397C35" android:pathData="M255,119 C216,113 184,145 176,185 C165,229 172,263 140,309 C103,362 96,413 121,452 C147,492 207,486 256,470 C305,486 365,492 391,452 C416,413 409,362 372,309 C340,263 347,229 336,185 C328,145 296,113 257,119 Z" android:strokeColor="#397C35" android:strokeWidth="8"/>
+          </vector>
+          XML
+          python3 - "$MANIFEST" <<'PY'
+          import pathlib, re, sys
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text()
+          icon = 'android:icon="@drawable/ic_pear_logo"'
+          round_icon = 'android:roundIcon="@drawable/ic_pear_logo"'
+          if re.search(r'android:icon="[^"]+"', s):
+              s = re.sub(r'android:icon="[^"]+"', icon, s, count=1)
+          else:
+              s = s.replace("<application", "<application " + icon, 1)
+          if re.search(r'android:roundIcon="[^"]+"', s):
+              s = re.sub(r'android:roundIcon="[^"]+"', round_icon, s, count=1)
+          else:
+              s = s.replace("<application", "<application " + round_icon, 1)
+          p.write_text(s)
+          PY
+          APP_GRADLE="$PROJECT_DIR/app/build.gradle"
+          APP_KTS="$PROJECT_DIR/app/build.gradle.kts"
+          if [ -f "$APP_GRADLE" ]; then
+            cat >> "$APP_GRADLE" <<'GRADLE'
+
+          // Golden 27 test-release signing: installable APK for direct testing.
+          android {
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.debug
+                  }
+              }
+          }
+          GRADLE
+          elif [ -f "$APP_KTS" ]; then
+            cat >> "$APP_KTS" <<'KTS'
+
+          // Golden 27 test-release signing: installable APK for direct testing.
+          android {
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("debug")
+                  }
+              }
+          }
+          KTS
+          else
+            echo "Could not find app/build.gradle or app/build.gradle.kts"
+            exit 1
+          fi
+
+      - name: Build signed release APK
+        run: gradle -p "$PROJECT_DIR" assembleRelease --stacktrace
+
+      - name: Prepare release files
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          APK="$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/release/*.apk' -print -quit)"
+          test -n "$APK"
+          cp "$APK" "dist/Golden-27-v${RELEASE_VERSION}.apk"
+          test -f README.md
+          test -f assets/pear-logo.svg
+
+      - name: Upload release APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Golden-27-debug-apk
-          path: "**/build/outputs/apk/debug/*.apk"
+          name: Golden-27-v${{ inputs.version }}-APK
+          path: dist/*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: Golden 27 v${{ inputs.version }}
+          target_commitish: main
+          body_path: RELEASE_NOTES.md
+          files: |
+            dist/Golden-27-v${{ inputs.version }}.apk
+            README.md
+            assets/pear-logo.svg
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: true
