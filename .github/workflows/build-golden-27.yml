@@ -11,7 +11,7 @@ on:
       version:
         description: "Release version (numbers only, for example 1.0.0)"
         required: true
-        default: "1.0.1"
+        default: "1.0.2"
         type: string
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
     env:
-      RELEASE_VERSION: ${{ inputs.version || '1.0.1' }}
+      RELEASE_VERSION: ${{ inputs.version || '1.0.2' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -130,6 +130,21 @@ jobs:
             echo "Could not find app/build.gradle or app/build.gradle.kts"
             exit 1
           fi
+
+      - name: Validate Golden 27 JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          source = Path("app-source/golden_27.html").read_text()
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", source, re.S | re.I)
+          if not scripts:
+              raise SystemExit("No JavaScript script block found")
+          Path("/tmp/golden-27-check.js").write_text("\\n".join(scripts))
+          PY
+          node --check /tmp/golden-27-check.js
 
       - name: Build signed release APK
         run: gradle -p "$PROJECT_DIR" assembleRelease --stacktrace
