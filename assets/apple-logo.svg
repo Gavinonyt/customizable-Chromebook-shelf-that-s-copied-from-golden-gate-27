@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">Golden 27 Apple-style logo</title>
+<defs>
+  <linearGradient id="metal" x1="110" y1="90" x2="400" y2="430" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#FFFFFF"/><stop offset=".52" stop-color="#C9CDD3"/><stop offset="1" stop-color="#858B95"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="250" y1="25" x2="365" y2="130" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#DCE8F4"/><stop offset="1" stop-color="#78899E"/>
+  </linearGradient>
+</defs>
+<path d="M259 112c-8-43 11-76 53-98 3 39-12 75-53 98z" fill="url(#leaf)"/>
+<path d="M252 139c-39-36-105-30-140 17-43 57-24 151 17 224 29 51 62 79 98 68 17-5 29-15 47-15s31 10 48 15c35 11 69-17 98-68 13-23 24-48 31-73-33 11-70-3-83-34-14-33 3-71 36-83-19-35-51-56-87-56-26 0-43 10-65 10z" fill="url(#metal)"/>
+<path d="M167 207c-14 30-17 72-7 108" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" opacity=".72"/>
+<text x="256" y="377" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="800" letter-spacing="-4" fill="#343B45">27</text>
+</svg>
