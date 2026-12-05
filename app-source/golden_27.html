@@ -204,29 +204,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#osMenu')&&!e.target
 
 
 /* Feature forge: Spotlight, Mission Control, Spaces, Lock Screen and working apps */
-document.head.insertAdjacentHTML('beforeend','<style>
-/* Golden 27 productivity layer */
-#spotlight,#mission,#lockscreen,#spacesBar{position:fixed;z-index:90;display:none}
-#spotlight.open{display:block;left:50%;top:17%;transform:translateX(-50%);width:min(620px,94vw);padding:15px;border:1px solid #ffffff45;border-radius:18px;background:#101827ed;backdrop-filter:blur(30px);box-shadow:0 24px 80px #000a}
-#spotlight input{width:100%;padding:15px;border:0;border-radius:11px;background:#ffffff16;color:white;font-size:16px;outline:none}
-#spotResults{max-height:48vh;overflow:auto;margin-top:9px}
-.spotResult{width:100%;display:flex;justify-content:space-between;text-align:left;padding:11px;border:0;background:transparent;font-size:12px}
-.spotResult:hover{background:#ffffff18}
-#mission.open{display:block;inset:34px 0 0;background:#07101dc9;backdrop-filter:blur(15px);padding:24px;overflow:auto}
-#mission h2{font-size:16px;font-weight:500}
-#missionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.missionCard{min-height:120px;padding:14px;border:1px solid #ffffff35;border-radius:13px;background:#dce3ee;color:#1b2637;text-align:left}
-#spacesBar{display:flex;gap:6px;left:50%;top:42px;transform:translateX(-50%);padding:6px;border-radius:12px;background:#0c1428eF;border:1px solid #ffffff30}
-#spacesBar.open{display:flex}
-.spaceButton{min-width:72px;font-size:10px;padding:8px}
-.spaceButton.active{background:#5276b6}
-#lockscreen.open{display:flex;inset:0;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(145deg,#091b46,#2759a4 55%,#111d40);backdrop-filter:blur(30px)}
-#lockscreen .locktime{font-size:clamp(54px,12vw,100px);font-weight:250;letter-spacing:-4px}
-#lockscreen input{margin:16px 0;padding:12px;border:1px solid #ffffff55;border-radius:9px;background:#ffffff20;color:white}
-#lockscreen p{font-size:12px;color:#dbe5fa}
-#osbar .menuitem{white-space:nowrap}
-@media(max-width:600px){#mission{padding:12px}#missionGrid{grid-template-columns:1fr}}
-</style>');
+document.head.insertAdjacentHTML('beforeend','<style> /* Golden 27 productivity layer */ #spotlight,#mission,#lockscreen,#spacesBar{position:fixed;z-index:90;display:none} #spotlight.open{display:block;left:50%;top:17%;transform:translateX(-50%);width:min(620px,94vw);padding:15px;border:1px solid #ffffff45;border-radius:18px;background:#101827ed;backdrop-filter:blur(30px);box-shadow:0 24px 80px #000a} #spotlight input{width:100%;padding:15px;border:0;border-radius:11px;background:#ffffff16;color:white;font-size:16px;outline:none} #spotResults{max-height:48vh;overflow:auto;margin-top:9px} .spotResult{width:100%;display:flex;justify-content:space-between;text-align:left;padding:11px;border:0;background:transparent;font-size:12px} .spotResult:hover{background:#ffffff18} #mission.open{display:block;inset:34px 0 0;background:#07101dc9;backdrop-filter:blur(15px);padding:24px;overflow:auto} #mission h2{font-size:16px;font-weight:500} #missionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px} .missionCard{min-height:120px;padding:14px;border:1px solid #ffffff35;border-radius:13px;background:#dce3ee;color:#1b2637;text-align:left} #spacesBar{display:flex;gap:6px;left:50%;top:42px;transform:translateX(-50%);padding:6px;border-radius:12px;background:#0c1428eF;border:1px solid #ffffff30} #spacesBar.open{display:flex} .spaceButton{min-width:72px;font-size:10px;padding:8px} .spaceButton.active{background:#5276b6} #lockscreen.open{display:flex;inset:0;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(145deg,#091b46,#2759a4 55%,#111d40);backdrop-filter:blur(30px)} #lockscreen .locktime{font-size:clamp(54px,12vw,100px);font-weight:250;letter-spacing:-4px} #lockscreen input{margin:16px 0;padding:12px;border:1px solid #ffffff55;border-radius:9px;background:#ffffff20;color:white} #lockscreen p{font-size:12px;color:#dbe5fa} #osbar .menuitem{white-space:nowrap} @media(max-width:600px){#mission{padding:12px}#missionGrid{grid-template-columns:1fr}} </style>');
 document.body.insertAdjacentHTML('beforeend',`
 <div id="spotlight"><input id="spotInput" placeholder="Search apps and actions…" autocomplete="off"><div id="spotResults"></div><p style="font-size:10px;color:#aebbd2;margin:8px 3px 0">Press Enter to open · Esc to close</p></div>
 <div id="mission"><h2>Mission Control <button id="missionClose" style="float:right">Done</button></h2><div id="missionGrid"></div></div>
