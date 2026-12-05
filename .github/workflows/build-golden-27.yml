@@ -1,6 +1,11 @@
 name: Build and Release Golden 27 APK
 
 on:
+  push:
+    paths:
+      - ".github/workflows/build-golden-27.yml"
+      - "app-source/**"
+      - "Golden-27-Android-App.zip"
   workflow_dispatch:
     inputs:
       version:
@@ -15,6 +20,8 @@ permissions:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_VERSION: ${{ inputs.version || '1.0.0' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -124,8 +131,6 @@ jobs:
 
       - name: Prepare release files
         shell: bash
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -138,19 +143,19 @@ jobs:
       - name: Upload release APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Golden-27-v${{ inputs.version }}-APK
+          name: Golden-27-v${{ env.RELEASE_VERSION }}-APK
           path: dist/*.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version }}
-          name: Golden 27 v${{ inputs.version }}
+          tag_name: v${{ env.RELEASE_VERSION }}
+          name: Golden 27 v${{ env.RELEASE_VERSION }}
           target_commitish: main
           body_path: RELEASE_NOTES.md
           files: |
-            dist/Golden-27-v${{ inputs.version }}.apk
+            dist/Golden-27-v${{ env.RELEASE_VERSION }}.apk
             README.md
             assets/apple-logo.svg
           fail_on_unmatched_files: true
