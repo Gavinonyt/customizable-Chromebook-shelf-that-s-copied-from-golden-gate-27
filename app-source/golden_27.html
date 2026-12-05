@@ -202,6 +202,100 @@ document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{ $('osMenu').cl
 $('brand').onclick=()=>{$('osMenu').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#osMenu')&&!e.target.closest('#brand'))$('osMenu').classList.remove('open');if(!e.target.closest('#launcher')&&!e.target.closest('#activitiesButton')&&!e.target.closest('#appsButton'))$('launcher').classList.remove('open')});
 
+
+/* Feature forge: Spotlight, Mission Control, Spaces, Lock Screen and working apps */
+document.head.insertAdjacentHTML('beforeend','<style>
+/* Golden 27 productivity layer */
+#spotlight,#mission,#lockscreen,#spacesBar{position:fixed;z-index:90;display:none}
+#spotlight.open{display:block;left:50%;top:17%;transform:translateX(-50%);width:min(620px,94vw);padding:15px;border:1px solid #ffffff45;border-radius:18px;background:#101827ed;backdrop-filter:blur(30px);box-shadow:0 24px 80px #000a}
+#spotlight input{width:100%;padding:15px;border:0;border-radius:11px;background:#ffffff16;color:white;font-size:16px;outline:none}
+#spotResults{max-height:48vh;overflow:auto;margin-top:9px}
+.spotResult{width:100%;display:flex;justify-content:space-between;text-align:left;padding:11px;border:0;background:transparent;font-size:12px}
+.spotResult:hover{background:#ffffff18}
+#mission.open{display:block;inset:34px 0 0;background:#07101dc9;backdrop-filter:blur(15px);padding:24px;overflow:auto}
+#mission h2{font-size:16px;font-weight:500}
+#missionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.missionCard{min-height:120px;padding:14px;border:1px solid #ffffff35;border-radius:13px;background:#dce3ee;color:#1b2637;text-align:left}
+#spacesBar{display:flex;gap:6px;left:50%;top:42px;transform:translateX(-50%);padding:6px;border-radius:12px;background:#0c1428eF;border:1px solid #ffffff30}
+#spacesBar.open{display:flex}
+.spaceButton{min-width:72px;font-size:10px;padding:8px}
+.spaceButton.active{background:#5276b6}
+#lockscreen.open{display:flex;inset:0;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(145deg,#091b46,#2759a4 55%,#111d40);backdrop-filter:blur(30px)}
+#lockscreen .locktime{font-size:clamp(54px,12vw,100px);font-weight:250;letter-spacing:-4px}
+#lockscreen input{margin:16px 0;padding:12px;border:1px solid #ffffff55;border-radius:9px;background:#ffffff20;color:white}
+#lockscreen p{font-size:12px;color:#dbe5fa}
+#osbar .menuitem{white-space:nowrap}
+@media(max-width:600px){#mission{padding:12px}#missionGrid{grid-template-columns:1fr}}
+</style>');
+document.body.insertAdjacentHTML('beforeend',`
+<div id="spotlight"><input id="spotInput" placeholder="Search apps and actions…" autocomplete="off"><div id="spotResults"></div><p style="font-size:10px;color:#aebbd2;margin:8px 3px 0">Press Enter to open · Esc to close</p></div>
+<div id="mission"><h2>Mission Control <button id="missionClose" style="float:right">Done</button></h2><div id="missionGrid"></div></div>
+<div id="spacesBar"></div>
+<div id="lockscreen"><div class="locktime" id="lockTime">9:41</div><p id="lockDate"></p><p>Golden 27 is locked</p><input id="unlockInput" placeholder="Press Enter to unlock" type="password" aria-label="Unlock"><button id="unlockButton" class="primary">Unlock</button><p>This is a local screen lock, not device security.</p></div>
+`);
+
+desktopApps.push(
+ {id:'notes',name:'Notes',icon:'notion',description:'Write and save notes',body:'<h2>Notes</h2><textarea id="goldNotes" style="width:100%;height:260px;padding:12px;border:1px solid #c5ccd8;border-radius:9px;background:white;color:#202b3c" placeholder="Start writing…"></textarea><p>Saved on this device automatically.</p>'},
+ {id:'calendar',name:'Calendar',icon:'googlecalendar',description:'View your calendar',body:'<h2>Calendar</h2><div id="calendarView"></div>'},
+ {id:'calculator',name:'Calculator',icon:'calculator',description:'Quick calculations',body:'<h2>Calculator</h2><input id="calcA" type="number" placeholder="First number" style="padding:10px;width:42%"><select id="calcOp" style="padding:10px;color:#222;background:#fff"><option>+</option><option>−</option><option>×</option><option>÷</option></select><input id="calcB" type="number" placeholder="Second number" style="padding:10px;width:42%"><button id="calcGo" style="margin-top:12px">Calculate</button><h2 id="calcResult" style="margin-top:20px">Result</h2>'},
+ {id:'photos',name:'Photos',icon:'googlephotos',description:'Open your photo library',body:'<h2>Photos</h2><p>Choose images from this device to preview them here.</p><input id="photoPicker" type="file" accept="image/*" multiple><div id="photoGrid" class="filegrid" style="margin-top:14px"></div>'},
+ {id:'mail',name:'Mail',icon:'gmail',description:'Open your email',body:'<h2>Mail</h2><p>Open your email provider in a browser tab.</p><button onclick="window.open(\'https://mail.google.com/\',\'_blank\')">Open Gmail</button>'},
+ {id:'maps',name:'Maps',icon:'googlemaps',description:'Explore maps',body:'<h2>Maps</h2><p>Open maps in your browser.</p><button onclick="window.open(\'https://maps.google.com/\',\'_blank\')">Open Maps</button>'},
+ {id:'editor',name:'Text Editor',icon:'libreoffice',description:'Create a text file',body:'<h2>Text Editor</h2><textarea id="textEditor" style="width:100%;height:230px;padding:12px;background:white;color:#202b3c;border:1px solid #c5ccd8;border-radius:8px" placeholder="Type something…"></textarea><button id="downloadText" style="margin-top:8px">Save as .txt</button>'}
+);
+
+let activeSpace=1,spaceCount=3,locked=false;
+const spaces=Array.from({length:spaceCount},(_,i)=>({id:i+1,name:i===0?'Desktop 1':i===1?'Desktop 2':'Desktop 3'}));
+function renderSpaces(){
+ const bar=$('spacesBar');bar.innerHTML='';
+ spaces.forEach(sp=>{const b=document.createElement('button');b.className='spaceButton'+(sp.id===activeSpace?' active':'');b.textContent=sp.name;b.onclick=()=>switchSpace(sp.id);bar.append(b)});
+ const add=document.createElement('button');add.className='spaceButton';add.textContent='＋';add.title='Add desktop';add.onclick=()=>{const id=spaces.length+1;spaces.push({id,name:'Desktop '+id});switchSpace(id);renderSpaces()};bar.append(add);
+}
+function switchSpace(id){activeSpace=id;document.querySelectorAll('#windowLayer .os-window').forEach(w=>w.style.display=Number(w.dataset.space)===id?'flex':'none');renderSpaces();$('spacesBar').classList.remove('open')}
+renderSpaces();
+const originalOpenDesktopApp=openDesktopApp;
+openDesktopApp=function(id){originalOpenDesktopApp(id);const w=$('windowLayer').lastElementChild;if(w&&w.classList.contains('os-window')){w.dataset.space=activeSpace;w.addEventListener('pointerdown',()=>{document.querySelectorAll('.os-window').forEach(x=>x.style.zIndex=8);w.style.zIndex=9})}wireProductivityApp(w,id)};
+function wireProductivityApp(w,id){
+ if(!w)return;
+ if(id==='notes'){const n=w.querySelector('#goldNotes');n.value=localStorage.getItem('g27-notes')||'';n.addEventListener('input',()=>localStorage.setItem('g27-notes',n.value))}
+ if(id==='calendar'){const d=new Date();w.querySelector('#calendarView').innerHTML='<h3>'+d.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h3><p>'+d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</p><p>Calendar view · Your events are not synced in this preview.</p>'}
+ if(id==='calculator'){w.querySelector('#calcGo').onclick=()=>{const a=Number(w.querySelector('#calcA').value),b=Number(w.querySelector('#calcB').value),op=w.querySelector('#calcOp').value;let r=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:b===0?'Cannot divide by zero':a/b;w.querySelector('#calcResult').textContent='Result: '+r}}
+ if(id==='photos'){w.querySelector('#photoPicker').onchange=e=>{const root=w.querySelector('#photoGrid');root.innerHTML='';[...e.target.files].forEach(file=>{const u=URL.createObjectURL(file),img=document.createElement('img');img.src=u;img.alt=file.name;img.style.cssText='width:100%;height:90px;object-fit:cover;border-radius:8px';root.append(img)})}}
+ if(id==='editor'){w.querySelector('#downloadText').onclick=()=>{const blob=new Blob([w.querySelector('#textEditor').value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Golden-27-note.txt';a.click();URL.revokeObjectURL(a.href)}}
+}
+function openSpotlight(){ $('spotlight').classList.add('open');$('spotInput').value='';renderSpotlight('');$('spotInput').focus()}
+function renderSpotlight(q){const root=$('spotResults');root.innerHTML='';const hits=desktopApps.filter(a=>(a.name+' '+a.description).toLowerCase().includes(q.toLowerCase())).slice(0,9);hits.forEach(a=>{const b=document.createElement('button');b.className='spotResult';b.innerHTML='<span>'+a.name+'</span><small>'+a.description+'</small>';b.onclick=()=>{$('spotlight').classList.remove('open');openDesktopApp(a.id)};root.append(b)});if(!hits.length)root.innerHTML='<p style="padding:12px;color:#bdc8dc;font-size:12px">No matching apps</p>'}
+$('spotInput').addEventListener('input',e=>renderSpotlight(e.target.value));
+$('spotInput').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=$('spotResults').querySelector('button');if(first)first.click()}});
+function showMission(){const root=$('missionGrid');root.innerHTML='';const wins=[...document.querySelectorAll('#windowLayer .os-window')].filter(w=>w.dataset.space==activeSpace);wins.forEach(w=>{const b=document.createElement('button');b.className='missionCard';b.innerHTML='<b>'+w.querySelector('.os-title strong').textContent+'</b><p>Open window</p>';b.onclick=()=>{$('mission').classList.remove('open');w.style.display='flex';w.style.zIndex=20};root.append(b)});if(!wins.length)root.innerHTML='<p style="color:#dce5f5;font-size:12px">No open windows on this desktop.</p>';$('mission').classList.add('open')}
+$('missionClose').onclick=()=>$('mission').classList.remove('open');
+function lockScreen(){locked=true;$('lockscreen').classList.add('open');$('unlockInput').value='';updateLockClock()}
+function updateLockClock(){const d=new Date();$('lockTime').textContent=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});$('lockDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}
+function unlock(){locked=false;$('lockscreen').classList.remove('open')}
+$('unlockButton').onclick=unlock;$('unlockInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+$('brand').addEventListener('contextmenu',e=>{e.preventDefault();lockScreen()});
+const priorBrandClick=$('brand').onclick;$('brand').onclick=()=>{priorBrandClick();};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){$('spotlight').classList.remove('open');$('mission').classList.remove('open');$('spacesBar').classList.remove('open')}
+ if((e.ctrlKey||e.metaKey)&&e.code==='Space'){e.preventDefault();openSpotlight()}
+ if(e.key==='F3'){e.preventDefault();showMission()}
+ if(e.ctrlKey&&e.key==='ArrowRight')switchSpace(Math.min(spaces.length,activeSpace+1));
+ if(e.ctrlKey&&e.key==='ArrowLeft')switchSpace(Math.max(1,activeSpace-1));
+ if(e.ctrlKey&&e.key==='l'){e.preventDefault();lockScreen()}
+ if(e.altKey&&e.key==='Tab'){e.preventDefault();const wins=[...document.querySelectorAll('#windowLayer .os-window')].filter(w=>w.dataset.space==activeSpace);if(wins.length){const w=wins[wins.length-1];w.style.display='flex';w.style.zIndex=30}}
+});
+$('activitiesButton').addEventListener('contextmenu',e=>{e.preventDefault();showMission()});
+$('placesButton').addEventListener('contextmenu',e=>{e.preventDefault();$('spacesBar').classList.toggle('open')});
+$('controlCenter').insertAdjacentHTML('beforeend','<button id="lockNow" style="width:100%;margin-top:12px">Lock Screen</button>');
+$('lockNow').onclick=lockScreen;
+$('osMenu').insertAdjacentHTML('beforeend','<button data-os="lock">Lock Screen</button><button data-os="mission">Mission Control</button><button data-os="spaces">Desktops / Spaces</button>');
+$('osMenu').querySelector('[data-os="lock"]').onclick=lockScreen;
+$('osMenu').querySelector('[data-os="mission"]').onclick=showMission;
+$('osMenu').querySelector('[data-os="spaces"]').onclick=()=>$('spacesBar').classList.toggle('open');
+const oldOsHandler=document.querySelector('#osMenu').onclick;
+document.querySelectorAll('#osMenu [data-os]').forEach(b=>{if(['lock','mission','spaces'].includes(b.dataset.os))b.onclick=()=>{ $('osMenu').classList.remove('open');if(b.dataset.os==='lock')lockScreen();if(b.dataset.os==='mission')showMission();if(b.dataset.os==='spaces')$('spacesBar').classList.toggle('open')}});
+updateLockClock();setInterval(updateLockClock,15000);
+
 updateEmpty();
 })();
 </script></body></html>
