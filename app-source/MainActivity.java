@@ -255,6 +255,16 @@ public class MainActivity extends Activity {
             public void onStopTrackingTouch(SeekBar s) { shelfAlpha=s.getProgress(); prefs.edit().putInt(KEY_ALPHA,shelfAlpha).apply(); refreshShelf(); }
         });
         panel.addView(alphaLabel); panel.addView(alpha);
+        Button accentButton = new Button(this);
+        accentButton.setText("Change accent color");
+        accentButton.setAllCaps(false);
+        accentButton.setOnClickListener(v -> {
+            String[] colors = {"Silver blue", "Sky blue", "Violet", "Mint", "Peach", "Gold"};
+            new AlertDialog.Builder(this).setTitle("Accent color").setItems(colors, (d,w) -> {
+                accent=accents[w]; prefs.edit().putInt(KEY_ACCENT,accent).apply(); buildScreen();
+            }).setNegativeButton("Cancel", null).show();
+        });
+        panel.addView(accentButton);
         new AlertDialog.Builder(this).setTitle("Golden 27 settings").setView(panel)
             .setNeutralButton("Shelf position", (d,w) -> {
                 shelfAtTop=!shelfAtTop; prefs.edit().putBoolean(KEY_POSITION,shelfAtTop).apply(); buildScreen();
@@ -263,10 +273,5 @@ public class MainActivity extends Activity {
                 selected.clear(); saveApps(); refreshShelf();
             })
             .setPositiveButton("Done", null).show();
-        // Accent selection is kept in a separate simple dialog to avoid crowding the controls.
-        String[] colors = {"Silver blue", "Sky blue", "Violet", "Mint", "Peach", "Gold"};
-        new AlertDialog.Builder(this).setTitle("Accent color").setItems(colors, (d,w) -> {
-            accent=accents[w]; prefs.edit().putInt(KEY_ACCENT,accent).apply(); buildScreen();
-        }).setNegativeButton("Cancel", null).show();
     }
 }
