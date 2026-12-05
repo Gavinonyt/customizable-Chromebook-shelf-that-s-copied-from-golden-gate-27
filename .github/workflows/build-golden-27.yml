@@ -45,7 +45,7 @@ jobs:
           fi
           echo "PROJECT_DIR=$(dirname "$SETTINGS_FILE")" >> "$GITHUB_ENV"
 
-      - name: Apply Golden 27 Pear app icon and release signing
+      - name: Apply Golden 27 Apple-style app icon and release signing
         shell: bash
         run: |
           set -euo pipefail
@@ -53,23 +53,21 @@ jobs:
           RES="$PROJECT_DIR/app/src/main/res"
           test -f "$MANIFEST"
           mkdir -p "$RES/drawable"
-          cat > "$RES/drawable/ic_pear_logo.xml" <<'XML'
+          cat > "$RES/drawable/ic_apple_logo.xml" <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="108dp" android:height="108dp"
               android:viewportWidth="512" android:viewportHeight="512">
-              <path android:fillColor="#76502F" android:pathData="M258,117 C252,78 268,48 296,24 L316,39 C293,62 286,87 292,117 Z"/>
-              <path android:fillColor="#5EA94A" android:pathData="M284,82 C309,25 370,12 417,38 C405,94 354,127 296,101 Z"/>
-              <path android:fillColor="#B5EC63" android:pathData="M255,119 C216,113 184,145 176,185 C165,229 172,263 140,309 C103,362 96,413 121,452 C147,492 207,486 256,470 C305,486 365,492 391,452 C416,413 409,362 372,309 C340,263 347,229 336,185 C328,145 296,113 257,119 Z"/>
-              <path android:fillColor="#E8FFB9" android:pathData="M160,270 C143,310 137,354 143,390 C147,405 160,404 163,389 C160,349 168,311 181,280 Z"/>
-              <path android:fillColor="#397C35" android:pathData="M255,119 C216,113 184,145 176,185 C165,229 172,263 140,309 C103,362 96,413 121,452 C147,492 207,486 256,470 C305,486 365,492 391,452 C416,413 409,362 372,309 C340,263 347,229 336,185 C328,145 296,113 257,119 Z" android:strokeColor="#397C35" android:strokeWidth="8"/>
+              <path android:fillColor="#AAB7C7" android:pathData="M259,112 C251,69 270,36 312,14 C315,53 300,89 259,112 Z"/>
+              <path android:fillColor="#E8EDF3" android:pathData="M252,139 C213,103 147,109 112,156 C69,213 88,307 129,380 C158,431 191,459 227,448 C244,443 256,433 274,433 C292,433 305,443 322,448 C357,459 391,431 420,380 C433,357 444,332 451,307 C418,318 381,304 368,273 C354,240 371,202 404,190 C385,155 353,134 317,134 C291,134 274,144 252,139 Z"/>
+              <path android:fillColor="#C6CFDA" android:pathData="M167,207 C153,237 150,279 160,315" android:strokeColor="#FFFFFF" android:strokeWidth="13" android:strokeLineCap="round"/>
           </vector>
           XML
           python3 - "$MANIFEST" <<'PY'
           import pathlib, re, sys
           p = pathlib.Path(sys.argv[1])
           s = p.read_text()
-          icon = 'android:icon="@drawable/ic_pear_logo"'
-          round_icon = 'android:roundIcon="@drawable/ic_pear_logo"'
+          icon = 'android:icon="@drawable/ic_apple_logo"'
+          round_icon = 'android:roundIcon="@drawable/ic_apple_logo"'
           if re.search(r'android:icon="[^"]+"', s):
               s = re.sub(r'android:icon="[^"]+"', icon, s, count=1)
           else:
@@ -125,7 +123,7 @@ jobs:
           test -n "$APK"
           cp "$APK" "dist/Golden-27-v${RELEASE_VERSION}.apk"
           test -f README.md
-          test -f assets/pear-logo.svg
+          test -f assets/apple-logo.svg
 
       - name: Upload release APK as workflow artifact
         uses: actions/upload-artifact@v4
@@ -144,7 +142,7 @@ jobs:
           files: |
             dist/Golden-27-v${{ inputs.version }}.apk
             README.md
-            assets/pear-logo.svg
+            assets/apple-logo.svg
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: true
