@@ -1,7 +1,7 @@
 # Golden 27
 
 <p align="center">
-  <img src="assets/pear-logo.svg" alt="Golden 27 Pear logo" width="160">
+  <img src="assets/apple-logo.svg" alt="Golden 27 Apple-style logo" width="160">
 </p>
 
 **Golden 27** is a Chromebook-focused customizable shelf companion app.
@@ -17,7 +17,7 @@ https://github.com/Gavinonyt/customizable-Chromebook-shelf-that-s-copied-from-go
 The release includes:
 - Golden 27 Android APK
 - This README
-- Golden 27 Pear logo (SVG)
+- Golden 27 Apple-style logo (SVG)
 
 ## Install
 
@@ -36,7 +36,7 @@ The release APK is signed with the Android debug signing key for test distributi
 4. Enter a release version such as `1.0.0`.
 5. When the workflow completes, open **Releases** to get the APK and accompanying files.
 
-The workflow extracts `Golden-27-Android-App.zip`, applies the Pear launcher icon, builds the signed release variant, and publishes the APK and release documentation.
+The workflow extracts `Golden-27-Android-App.zip`, applies the Apple-style launcher icon, builds the signed release variant, and publishes the APK and release documentation.
 
 ## Current prototype features
 
