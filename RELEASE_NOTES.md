@@ -4,7 +4,7 @@ The first signed Android test release of Golden 27.
 
 ## Included
 - Installable Android release APK
-- Golden 27 Pear launcher icon
+- Golden 27 Apple-style launcher icon
 - README and project information
 
 ## Current capabilities
