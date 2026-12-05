@@ -36,11 +36,60 @@ button:hover,.btn:hover{background:#34466f}button.primary{background:#4169ad;bor
 #context button{display:block;width:100%;text-align:left;border:0;background:transparent;font-size:11px;padding:8px}#context button:hover{background:#ffffff18}
 #toast{position:fixed;left:50%;top:45px;transform:translateX(-50%);z-index:30;padding:9px 13px;border-radius:10px;background:#111c37;border:1px solid #ffffff30;font-size:11px;display:none}
 @media(max-width:600px){#menuleft span:nth-child(n+4){display:none}#menuright span:nth-child(-n+2){display:none}#workspace{padding:10px 9px 95px}.widget{width:220px}#dock{gap:5px;padding:7px}#toolbar{left:9px;bottom:16px}#toolbar button{width:35px;height:35px}}
+
+/* Golden 27 full desktop shell */
+#osbar{height:34px;padding:0 14px;gap:15px}
+#brand{cursor:pointer}#brand:before{content:"";display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;border-radius:50% 50% 45% 45%;background:linear-gradient(145deg,#fff,#aab6c8);box-shadow:inset -2px -2px 3px #526078}
+.menuitem{height:100%;display:flex;align-items:center;cursor:pointer;padding:0 3px;opacity:.9}.menuitem:hover{opacity:1;color:var(--accent)}
+#desktopIcons{position:absolute;top:18px;right:20px;display:grid;grid-auto-flow:row;gap:13px;z-index:1}
+.desktopIcon{width:76px;min-height:76px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-shadow:0 1px 4px #000;cursor:pointer}
+.desktopIcon img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 3px 5px #0008)}.desktopIcon span{font-size:10px;text-align:center}
+#launcher,#controlCenter,#notifications{position:fixed;z-index:40;display:none;background:#10182bdc;backdrop-filter:blur(32px);border:1px solid #ffffff32;box-shadow:0 20px 70px #0009;border-radius:22px}
+#launcher.open{display:block;left:50%;top:9%;transform:translateX(-50%);width:min(650px,94vw);padding:22px}
+#launcher h2{font-size:17px;font-weight:550;margin:0 0 14px}
+#launchSearch{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff12;color:white;margin-bottom:16px;outline:none}
+#launchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:55vh;overflow:auto}
+.launchApp{background:transparent;border:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;font-size:10px}
+.launchApp img{width:38px;height:38px;object-fit:contain}
+#controlCenter.open{display:block;right:12px;top:42px;width:min(320px,calc(100vw - 24px));padding:16px}
+#notifications.open{display:block;right:12px;top:42px;width:min(330px,calc(100vw - 24px));padding:17px}
+#controlCenter h3,#notifications h3{font-size:14px;margin:0 0 12px}
+.controlGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.controlTile{padding:13px 10px;background:#ffffff13;border:1px solid #ffffff18;border-radius:13px;text-align:left;font-size:11px}
+.controlTile.active{background:#4669a9a8;border-color:#9cbcff}
+#controlCenter input[type=range]{width:100%;accent-color:var(--accent);margin:12px 0}
+.os-window{position:absolute;left:12%;top:12%;width:min(680px,82vw);height:min(470px,70vh);min-width:270px;min-height:220px;background:#e9edf5f2;color:#1d2431;border-radius:13px;overflow:hidden;box-shadow:0 22px 80px #0008;border:1px solid #ffffff88;z-index:8;display:flex;flex-direction:column}
+.os-title{height:42px;display:flex;align-items:center;gap:9px;padding:0 13px;background:#dce2ed;border-bottom:1px solid #c5ccd8;cursor:move;flex:none}
+.traffic{display:flex;gap:6px}.traffic button{width:12px;height:12px;padding:0;border:0;border-radius:50%;font-size:0}.traffic .close{background:#ff6058}.traffic .min{background:#ffbd2e}.traffic .max{background:#28c840}
+.os-title strong{font-size:12px;font-weight:600;margin-left:6px}
+.os-content{display:flex;flex:1;min-height:0}.os-sidebar{width:150px;background:#e2e7ef;padding:12px 8px;border-right:1px solid #cbd2dc;font-size:11px}.os-sidebar button{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;color:#253044;border:0;padding:8px}
+.os-main{flex:1;min-width:0;overflow:auto;padding:17px;font-size:12px;color:#202b3c}.os-main h2{font-size:17px;margin:0 0 10px}.os-main .filegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:12px}.fileitem{padding:12px 5px;text-align:center;border-radius:9px;background:#dce4f0;color:#26334a}
+#windowLayer{position:absolute;inset:0;pointer-events:none;z-index:5}#windowLayer .os-window{pointer-events:auto}
+#dock{z-index:12}
+#toolbar{z-index:13}
+#osMenu{position:fixed;z-index:50;display:none;left:8px;top:37px;min-width:190px;padding:7px;border-radius:12px;background:#10182bf2;backdrop-filter:blur(24px);border:1px solid #ffffff30;box-shadow:0 12px 40px #0009}
+#osMenu.open{display:block}#osMenu button{display:block;width:100%;text-align:left;background:transparent;border:0;font-size:11px}
+#toast{z-index:60}
+@media(max-width:600px){#osbar{padding:0 8px}#menuleft{gap:7px}#menuleft .menuitem:nth-of-type(n+3){display:none}#desktopIcons{right:7px;top:8px;grid-template-columns:repeat(2,70px)}.os-window{left:3%;top:7%;width:94vw;height:72vh}.os-sidebar{width:110px}.os-main{padding:12px}}
 </style></head>
 <body>
 <header id="menubar"><div id="menuleft"><span id="brand">◉ Golden 27</span><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div><div id="menuright"><span id="clock">Sun · 9:41</span><span>◉</span><span>⌁</span><span>▰</span><span>Wi‑Fi</span><span>100%</span></div></header>
 <main id="workspace"><div id="canvas"><div id="empty"><div class="hint"><h1>Your desktop is empty</h1><p>Add widgets and app shortcuts, choose a wallpaper, and arrange Golden 27 your way.</p></div></div></div></main>
-<nav id="dock" aria-label="Golden 27 dock"></nav>
+<div id="desktopIcons">
+<button class="desktopIcon" data-open="finder"><img src="https://cdn.simpleicons.org/files/FFFFFF" alt=""><span>Macintosh HD</span></button>
+<button class="desktopIcon" data-open="apps"><img src="https://cdn.simpleicons.org/appstore/FFFFFF" alt=""><span>Applications</span></button>
+<button class="desktopIcon" data-open="settings"><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt=""><span>System Settings</span></button>
+</div>
+<div id="windowLayer"></div>
+<section id="launcher"><h2>Applications</h2><input id="launchSearch" placeholder="Search apps…" autocomplete="off"><div id="launchGrid"></div></section>
+<section id="controlCenter"><h3>Control Center</h3><div class="controlGrid">
+<button class="controlTile active" data-toggle="Wi-Fi">◉ Wi-Fi<br><small>Connected</small></button>
+<button class="controlTile" data-toggle="Bluetooth">ᛒ Bluetooth<br><small>Off</small></button>
+<button class="controlTile" data-toggle="Focus">◐ Focus<br><small>Off</small></button>
+<button class="controlTile" data-toggle="AirDrop">⇧ AirDrop<br><small>Contacts only</small></button>
+</div><p style="font-size:10px;margin:15px 0 2px">Display brightness</p><input id="ccBrightness" type="range" min="35" max="130" value="100"><p style="font-size:10px;margin:7px 0 2px">Sound</p><input id="ccSound" type="range" min="0" max="100" value="65"></section>
+<section id="notifications"><h3>Notification Center</h3><div style="padding:15px;border-radius:13px;background:#ffffff12;margin-bottom:9px"><b style="font-size:12px">No new notifications</b><p style="font-size:10px;color:#c4cfe2;margin:6px 0 0">You're all caught up.</p></div><div style="padding:15px;border-radius:13px;background:#ffffff12"><b style="font-size:12px">Golden 27</b><p style="font-size:10px;color:#c4cfe2;margin:6px 0 0">Your desktop is ready to customize.</p></div></section>
+<div id="osMenu"><button data-os="launch">Applications</button><button data-os="finder">Open Finder</button><button data-os="settings">System Settings</button><button data-os="about">About This Mac</button></div>\n<nav id="dock" aria-label="Golden 27 dock"></nav>
 <div id="toolbar"><button id="customize" title="Customize">⚙</button><button id="addWidget" title="Add widget">＋</button></div>
 <aside id="panel"><h2>Customize Golden 27</h2><p class="sub">Build your desktop from an empty canvas.</p>
 <section class="group"><h3>Desktop appearance</h3>
