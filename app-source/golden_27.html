@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden 27</title>
+<style>
+:root{--accent:#a9c4ff;--glass:rgba(15,22,43,.72);--blur:22px;--dock-size:48px;--text:#f5f7ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+body{background:#11182d;background-image:radial-gradient(ellipse at 20% 20%,#65739566,transparent 42%),linear-gradient(130deg,#080d20,#252e50 55%,#0a1022);background-size:cover;background-position:center}
+#menubar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#080c1dbd;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff18;font-size:11px;user-select:none}
+#menuleft,#menuright{display:flex;align-items:center;gap:13px}#brand{font-weight:750;letter-spacing:.3px}#menuright{gap:10px}
+#workspace{position:absolute;inset:30px 0 0;overflow:auto;padding:16px 18px 95px}
+#canvas{position:relative;min-height:calc(100% - 2px);width:100%;border-radius:8px}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#empty .hint{padding:24px 28px;border:1px dashed #ffffff35;border-radius:18px;background:#0c142a35;backdrop-filter:blur(8px);max-width:320px}
+#empty h1{font-size:20px;font-weight:550;margin:0 0 7px}#empty p{font-size:12px;color:#c1cce4;line-height:1.5;margin:0}
+.widget{position:absolute;width:260px;min-width:180px;min-height:110px;max-width:min(480px,90vw);padding:13px;border:1px solid #ffffff30;border-radius:17px;background:var(--glass);backdrop-filter:blur(var(--blur));box-shadow:0 12px 35px #0004;resize:both;overflow:auto;cursor:default}
+.widget header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 10px;cursor:grab;user-select:none}
+.widget header b{font-size:12px}.widget header button{border:0;background:transparent;color:#dce6ff;cursor:pointer;font-size:15px;padding:0 3px}
+.widget .body{font-size:11px;color:#d3dcf2;line-height:1.55}.widget .big{font-size:28px;font-weight:300;color:white}.widget input,.widget textarea{max-width:100%;background:#ffffff12;border:1px solid #ffffff25;border-radius:7px;color:white;padding:7px}
+#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);min-height:64px;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ffffff35;border-radius:19px;background:#080d20b8;backdrop-filter:blur(28px);box-shadow:0 12px 42px #0008;z-index:3}
+#dock:empty{min-width:100px;justify-content:center}#dock:empty:after{content:"Empty dock";font-size:10px;color:#aab8d6}
+.dockapp{width:var(--dock-size);height:var(--dock-size);flex:none;border-radius:14px;border:1px solid #ffffff2b;background:linear-gradient(145deg,#ffffff3a,#ffffff0c);display:grid;place-items:center;color:white;font-size:22px;cursor:pointer;position:relative}
+.dockapp:hover{transform:translateY(-5px)}.dockapp img{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 1px 2px #0005)}.dockapp .remove{position:absolute;right:-5px;top:-7px;width:17px;height:17px;border-radius:50%;background:#a43b54;color:white;border:0;font-size:11px;display:none;cursor:pointer}.dockapp:hover .remove{display:block}
+button,.btn,select{font:inherit;color:#f4f7ff;background:#243253;border:1px solid #ffffff2b;border-radius:8px;padding:8px 10px;cursor:pointer}
+button:hover,.btn:hover{background:#34466f}button.primary{background:#4169ad;border-color:#7da5ed}
+#toolbar{position:fixed;left:14px;bottom:17px;display:flex;gap:7px;z-index:4}
+#toolbar button{width:39px;height:39px;border-radius:50%;padding:0;font-size:17px;background:#101a33dc;backdrop-filter:blur(18px)}
+#panel{position:fixed;right:13px;top:42px;bottom:77px;width:min(350px,calc(100vw - 26px));z-index:10;display:none;overflow:auto;padding:17px;border-radius:19px;border:1px solid #ffffff35;background:#0b1225f2;backdrop-filter:blur(28px);box-shadow:0 20px 60px #0009}
+#panel.open{display:block}#panel h2{font-size:17px;margin:0 0 5px}#panel .sub{font-size:11px;color:#aebcda;margin:0 0 15px}
+.group{padding:13px 0;border-top:1px solid #ffffff1e}.group h3{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9fb0d3;margin:0 0 10px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:12px}.field input[type=color]{width:42px;height:28px;border:0;background:none;padding:0}.field input[type=range]{width:125px;accent-color:var(--accent)}.field input[type=text],.field input[type=url]{width:58%;min-width:0;background:#ffffff12;border:1px solid #ffffff25;border-radius:7px;color:white;padding:7px}.field input[type=file]{width:62%;font-size:10px}
+.actions{display:flex;flex-wrap:wrap;gap:7px}.widget-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff12;font-size:12px}
+#context{position:fixed;z-index:20;display:none;min-width:155px;padding:6px;border-radius:10px;background:#0c1428f5;border:1px solid #ffffff35;box-shadow:0 12px 35px #0009}
+#context button{display:block;width:100%;text-align:left;border:0;background:transparent;font-size:11px;padding:8px}#context button:hover{background:#ffffff18}
+#toast{position:fixed;left:50%;top:45px;transform:translateX(-50%);z-index:30;padding:9px 13px;border-radius:10px;background:#111c37;border:1px solid #ffffff30;font-size:11px;display:none}
+@media(max-width:600px){#menuleft span:nth-child(n+4){display:none}#menuright span:nth-child(-n+2){display:none}#workspace{padding:10px 9px 95px}.widget{width:220px}#dock{gap:5px;padding:7px}#toolbar{left:9px;bottom:16px}#toolbar button{width:35px;height:35px}}
+</style></head>
+<body>
+<header id="menubar"><div id="menuleft"><span id="brand">◉ Golden 27</span><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div><div id="menuright"><span id="clock">Sun · 9:41</span><span>◉</span><span>⌁</span><span>▰</span><span>Wi‑Fi</span><span>100%</span></div></header>
+<main id="workspace"><div id="canvas"><div id="empty"><div class="hint"><h1>Your desktop is empty</h1><p>Add widgets and app shortcuts, choose a wallpaper, and arrange Golden 27 your way.</p></div></div></div></main>
+<nav id="dock" aria-label="Golden 27 dock"></nav>
+<div id="toolbar"><button id="customize" title="Customize">⚙</button><button id="addWidget" title="Add widget">＋</button></div>
+<aside id="panel"><h2>Customize Golden 27</h2><p class="sub">Build your desktop from an empty canvas.</p>
+<section class="group"><h3>Desktop appearance</h3>
+<label class="field">Wallpaper <input id="wallpaper" type="file" accept="image/*"></label>
+<label class="field">Accent color <input id="accent" type="color" value="#a9c4ff"></label>
+<label class="field">Glass tint <input id="tint" type="color" value="#0f162b"></label>
+<label class="field">Transparency <input id="opacity" type="range" min="15" max="95" value="72"></label>
+<label class="field">Blur <input id="blur" type="range" min="0" max="40" value="22"></label>
+<label class="field">Desktop brightness <input id="brightness" type="range" min="40" max="140" value="100"></label>
+</section>
+<section class="group"><h3>Dock customization</h3>
+<label class="field">Icon size <input id="docksize" type="range" min="28" max="68" value="48"></label>
+<label class="field">Dock position <select id="dockposition"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></label>
+<label class="field">Dock visibility <input id="dockvisible" type="checkbox" checked></label>
+<button id="addApp" class="primary">＋ Add app shortcut</button><div id="appLibrary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px"></div>
+</section>
+<section class="group"><h3>Widget library</h3><div id="library"></div></section>
+<section class="group"><h3>Profiles</h3><label class="field">Profile <select id="profile"><option>Default</option><option>Work</option><option>Personal</option><option>Minimal</option></select></label><div class="actions"><button id="saveProfile" class="primary">Save profile</button><button id="loadProfile">Load profile</button></div></section>
+<section class="group"><h3>Desktop tools</h3><div class="actions"><button id="clear">Clear desktop</button><button id="reset">Reset appearance</button><button id="export">Export setup</button><label class="btn" for="importFile">Import setup</label><input id="importFile" type="file" accept="application/json" hidden></div></section>
+</aside>
+<div id="context"><button data-action="add">Add widget</button><button data-action="settings">Customize desktop</button></div><div id="toast"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('canvas'),dock=$('dock'),panel=$('panel'),empty=$('empty');
+const catalog={
+clock:{title:'Clock',html:()=>`<div class="big" data-liveclock>--:--</div><div class="body">Local time</div>`},
+calendar:{title:'Calendar',html:()=>`<div class="big">${new Date().getDate()}</div><div class="body">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',year:'numeric'})}</div>`},
+notes:{title:'Notes',html:()=>`<textarea aria-label="Notes" placeholder="Write your notes here..." style="width:100%;height:100px;resize:vertical"></textarea>`},
+weather:{title:'Weather',html:()=>`<div class="big">☀ 72°</div><div class="body">Weather sample · Set your location in your weather service</div>`},
+links:{title:'Quick links',html:()=>`<div class="body"><a href="https://www.google.com" target="_blank" rel="noopener" style="color:var(--accent)">Google ↗</a><br><a href="https://www.youtube.com" target="_blank" rel="noopener" style="color:var(--accent)">YouTube ↗</a></div>`},
+counter:{title:'Countdown',html:()=>`<div class="big">00 : 00</div><div class="body">Add a date in a future update</div>`},
+text:{title:'Text panel',html:()=>`<textarea aria-label="Text panel" placeholder="Add your own text..." style="width:100%;height:90px;resize:vertical"></textarea>`}
+};
+let widgetCount=0;
+const appPresets=[['Chrome','https://www.google.com/chrome/','googlechrome','https://www.google.com/chrome/'],['YouTube','https://www.youtube.com/','youtube','https://www.youtube.com/'],['Gmail','https://mail.google.com/','gmail','https://mail.google.com/'],['Google Drive','https://drive.google.com/','googledrive','https://drive.google.com/'],['Discord','https://discord.com/app','discord','https://discord.com/app'],['Spotify','https://open.spotify.com/','spotify','https://open.spotify.com/'],['Roblox','https://www.roblox.com/','roblox','https://www.roblox.com/'],['GitHub','https://github.com/','github','https://github.com/'],['Steam','https://store.steampowered.com/','steam','https://store.steampowered.com/'],['Google Calendar','https://calendar.google.com/','googlecalendar','https://calendar.google.com/'],['Google Photos','https://photos.google.com/','googlephotos','https://photos.google.com/'],['Minecraft','https://www.minecraft.net/','minecraft','https://www.minecraft.net/']];
+function toast(msg){let t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2200)}
+function updateEmpty(){empty.style.display=canvas.querySelector('.widget')?'none':'flex'}
+function addWidget(type,x,y,content){let spec=catalog[type];if(!spec)return;let w=document.createElement('section');w.className='widget';w.dataset.type=type;w.style.left=(x??(24+(widgetCount%4)*35))+'px';w.style.top=(y??(24+(widgetCount%5)*28))+'px';w.style.zIndex=++widgetCount;w.innerHTML=`<header><b>${spec.title}</b><span><button class="del" title="Remove widget">×</button></span></header><div class="body">${spec.html()}</div>`;w.querySelector('.del').onclick=()=>{w.remove();updateEmpty();};let head=w.querySelector('header');head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;let sx=e.clientX,sy=e.clientY,ox=parseFloat(w.style.left),oy=parseFloat(w.style.top);head.setPointerCapture(e.pointerId);function move(ev){let cr=canvas.getBoundingClientRect();w.style.left=Math.max(0,Math.min(cr.width-w.offsetWidth,ox+ev.clientX-sx))+'px';w.style.top=Math.max(0,Math.min(cr.height-w.offsetHeight,oy+ev.clientY-sy))+'px'}function up(){head.removeEventListener('pointermove',move);head.removeEventListener('pointerup',up)}head.addEventListener('pointermove',move);head.addEventListener('pointerup',up)});canvas.append(w);if(content&&w.querySelector('textarea'))w.querySelector('textarea').value=content;updateEmpty();return w}
+function addApp(name,url,logo){let a=document.createElement('button');a.className='dockapp';a.type='button';a.title=name;a.dataset.url=url||'';let logoMarkup=logo?`<img src="https://cdn.simpleicons.org/${encodeURIComponent(logo)}" alt="${name} logo" onerror="this.replaceWith(document.createTextNode('◇'))">`:`<span>◇</span>`;a.innerHTML=`${logoMarkup}<button class="remove" title="Remove shortcut">×</button>`;a.onclick=e=>{if(e.target.classList.contains('remove'))return;if(url)window.open(url,'_blank','noopener');else toast('No web address is set for this shortcut.')};a.querySelector('.remove').onclick=e=>{e.stopPropagation();a.remove()};dock.append(a);return a}
+function buildAppLibrary(){let root=$('appLibrary');root.innerHTML=appPresets.map((a,i)=>`<button data-preset="${i}" style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 3px;font-size:10px"><img src="https://cdn.simpleicons.org/${a[2]}" alt="" style="width:17px;height:17px" onerror="this.style.display='none'">${a[0]}</button>`).join('');root.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{let a=appPresets[+b.dataset.preset];addApp(a[0],a[3],a[2]);toast(a[0]+' added to dock')})}
+buildAppLibrary();
+function refreshLibrary(){$('library').innerHTML=Object.entries(catalog).map(([key,v])=>`<div class="widget-choice"><span>${v.title}</span><button data-add="${key}">Add</button></div>`).join('');$('library').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{addWidget(b.dataset.add);toast(b.textContent+' added')})}
+refreshLibrary();
+$('customize').onclick=()=>panel.classList.toggle('open');$('addWidget').onclick=()=>{panel.classList.add('open');$('library').scrollIntoView({block:'nearest'})};
+$('accent').oninput=e=>document.documentElement.style.setProperty('--accent',e.target.value);
+function setTint(){let c=$('tint').value,a=+$('opacity').value/100;let n=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));document.documentElement.style.setProperty('--glass',`rgba(${n[0]},${n[1]},${n[2]},${a})`)}
+$('tint').oninput=setTint;$('opacity').oninput=setTint;$('blur').oninput=e=>document.documentElement.style.setProperty('--blur',e.target.value+'px');
+$('brightness').oninput=e=>canvas.style.filter=`brightness(${e.target.value}%)`;
+$('wallpaper').onchange=e=>{let f=e.target.files[0];if(f){let u=URL.createObjectURL(f);document.body.style.backgroundImage=`url("${u}")`;document.body.style.backgroundSize='cover';toast('Wallpaper applied') }};
+$('docksize').oninput=e=>document.documentElement.style.setProperty('--dock-size',e.target.value+'px');
+$('dockposition').onchange=e=>{dock.style.left=e.target.value==='left'?'12px':e.target.value==='right'?'auto':'50%';dock.style.right=e.target.value==='right'?'12px':'auto';dock.style.transform=e.target.value==='center'?'translateX(-50%)':'none'};
+$('dockvisible').onchange=e=>dock.style.display=e.target.checked?'flex':'none';
+$('addApp').onclick=()=>{let name=prompt('App name:');if(!name)return;let url=prompt('App website URL:');if(!url)return;if(!/^https?:\/\//i.test(url))url='https://'+url;let logo=prompt('Simple Icons brand slug (optional, e.g. youtube, discord, googlechrome):','');addApp(name,url,logo.trim());toast('Shortcut added to dock')};
+$('clear').onclick=()=>{if(confirm('Remove every widget and app shortcut?')){canvas.querySelectorAll('.widget').forEach(w=>w.remove());dock.innerHTML='';updateEmpty();toast('Desktop cleared')}};
+$('reset').onclick=()=>{document.body.style.backgroundImage='radial-gradient(ellipse at 20% 20%,#65739566,transparent 42%),linear-gradient(130deg,#080d20,#252e50 55%,#0a1022)';$('accent').value='#a9c4ff';$('accent').dispatchEvent(new Event('input'));$('tint').value='#0f162b';$('opacity').value=72;setTint();$('blur').value=22;$('blur').dispatchEvent(new Event('input'));$('docksize').value=48;$('docksize').dispatchEvent(new Event('input'));$('brightness').value=100;canvas.style.filter='none';toast('Appearance reset')};
+function getState(){return{widgets:[...canvas.querySelectorAll('.widget')].map(w=>({type:w.dataset.type,x:parseFloat(w.style.left)||0,y:parseFloat(w.style.top)||0,content:w.querySelector('textarea')?.value||''})),apps:[...dock.querySelectorAll('.dockapp')].map(a=>({name:a.title,url:a.dataset.url||'',logo:a.querySelector('img')?.src.match(/simpleicons\.org\/([^?]+)/)?.[1]||''})),appearance:{accent:$('accent').value,tint:$('tint').value,opacity:$('opacity').value,blur:$('blur').value,docksize:$('docksize').value,dockposition:$('dockposition').value,dockvisible:$('dockvisible').checked,brightness:$('brightness').value}}}
+function applyState(s){canvas.querySelectorAll('.widget').forEach(w=>w.remove());dock.innerHTML='';(s.widgets||[]).forEach(w=>addWidget(w.type,w.x,w.y,w.content));(s.apps||[]).forEach(a=>addApp(a.name,a.url,a.logo||''));let a=s.appearance||{};for(let [k,id] of Object.entries({accent:'accent',tint:'tint',opacity:'opacity',blur:'blur',docksize:'docksize',dockposition:'dockposition',brightness:'brightness'})){if(a[k]!==undefined)$(id).value=a[k]};$('accent').dispatchEvent(new Event('input'));setTint();$('blur').dispatchEvent(new Event('input'));$('docksize').dispatchEvent(new Event('input'));$('dockposition').dispatchEvent(new Event('change'));$('dockvisible').checked=a.dockvisible!==false;$('dockvisible').dispatchEvent(new Event('change'));$('brightness').dispatchEvent(new Event('input'));updateEmpty()}
+$('saveProfile').onclick=()=>{localStorage.setItem('golden27-'+$('profile').value,JSON.stringify(getState()));toast($('profile').value+' profile saved')};
+$('loadProfile').onclick=()=>{let raw=localStorage.getItem('golden27-'+$('profile').value);if(!raw){toast('No saved profile with that name yet');return}try{applyState(JSON.parse(raw));toast('Profile loaded')}catch{toast('Could not load that profile')}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(getState(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='golden-27-setup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{applyState(JSON.parse(r.result));toast('Setup imported')}catch{toast('That setup file could not be read')}};r.readAsText(f)};
+$('canvas').addEventListener('contextmenu',e=>{if(e.target.closest('.widget'))return;e.preventDefault();let c=$('context');c.style.display='block';c.style.left=Math.min(e.clientX,innerWidth-170)+'px';c.style.top=Math.min(e.clientY,innerHeight-90)+'px'});
+document.addEventListener('click',e=>{if(!e.target.closest('#context'))$('context').style.display='none'});
+$('context').onclick=e=>{let a=e.target.dataset.action;if(a==='add'){panel.classList.add('open');$('library').scrollIntoView({block:'nearest'})}if(a==='settings')panel.classList.add('open')};
+function tick(){let d=new Date();$('clock').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});document.querySelectorAll('[data-liveclock]').forEach(el=>el.textContent=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))}tick();setInterval(tick,1000);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.classList.remove('open');$('context').style.display='none'}});
+updateEmpty();
+})();
+</script></body></html>
