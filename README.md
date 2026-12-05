@@ -31,7 +31,7 @@ The release APK is signed with the Android debug signing key for test distributi
 ## Build from source
 
 1. Open the **Actions** tab.
-2. Select **Build Golden 27 Android APK**.
+2. Select **Build and Release Golden 27 APK**.
 3. Choose **Run workflow**.
 4. Enter a release version such as `1.0.0`.
 5. When the workflow completes, open **Releases** to get the APK and accompanying files.
