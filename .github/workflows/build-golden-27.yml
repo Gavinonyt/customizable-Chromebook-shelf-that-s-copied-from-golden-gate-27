@@ -45,6 +45,13 @@ jobs:
           fi
           echo "PROJECT_DIR=$(dirname "$SETTINGS_FILE")" >> "$GITHUB_ENV"
 
+      - name: Install redesigned Golden 27 activity source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$PROJECT_DIR/app/src/main/java/com/golden27/app"
+          cp app-source/MainActivity.java "$PROJECT_DIR/app/src/main/java/com/golden27/app/MainActivity.java"
+
       - name: Apply Golden 27 Apple-style app icon and release signing
         shell: bash
         run: |
@@ -76,6 +83,9 @@ jobs:
               s = re.sub(r'android:roundIcon="[^"]+"', round_icon, s, count=1)
           else:
               s = s.replace("<application", "<application " + round_icon, 1)
+          if "<queries>" not in s:
+              queries = """\n    <queries>\n        <intent>\n            <action android:name="android.intent.action.MAIN" />\n            <category android:name="android.intent.category.LAUNCHER" />\n        </intent>\n    </queries>\n"""
+              s = s.replace("</manifest>", queries + "</manifest>")
           p.write_text(s)
           PY
           APP_GRADLE="$PROJECT_DIR/app/build.gradle"
