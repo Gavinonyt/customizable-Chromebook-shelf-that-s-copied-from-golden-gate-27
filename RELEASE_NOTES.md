@@ -1,21 +1,17 @@
-# Golden 27 v1.0.0
+# Familiar v1.1.0
 
-The first signed Android test release of Golden 27.
+This release replaces the previous Golden 27 desktop interface with the new Familiar desktop experience.
 
 ## Included
-- Installable Android release APK
-- Golden 27 Apple-style launcher icon
-- README and project information
+- Familiar desktop with a burgundy and charcoal visual system
+- Top menu bar and centered app dock
+- Desktop widgets and application launcher
+- Movable app windows and local app previews
+- Wallpaper, accent, blur, dock and widget customization
+- Local notes and setup export/import
 
-## Current capabilities
-- Empty shelf on first launch
-- Add installed apps using their launcher icons
-- Tap an app to launch it; long-press to remove it
-- Adjust icon size, shelf transparency, and shelf position
-- Save preferences locally
-
-## Important limitation
-Golden 27 runs as a standalone Android app. It does not replace or control the built-in ChromeOS system shelf.
+## Notes
+Familiar runs as a standalone Android app. It cannot replace or directly control the built-in ChromeOS shelf. Some applications are previews or open external websites.
 
 ## Signing
-This APK is signed with the Android debug signing identity for direct testing. It is not a Play Store production release. Future update APKs must use the same signing identity to install over this build.
+The APK is signed with the Android debug signing identity for direct testing. It is not a Play Store production release.
