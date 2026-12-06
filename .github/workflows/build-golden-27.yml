@@ -3,9 +3,9 @@ name: Build and Release Familiar APK
 on:
   push:
     paths:
-      - ".github/workflows/build-familiar.yml"
+      - ".github/workflows/build-golden-27.yml"
       - "app-source/**"
-      - "Familiar-Android-App.zip"
+      - "Golden-27-Android-App.zip"
   workflow_dispatch:
     inputs:
       version:
@@ -41,9 +41,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f Familiar-Android-App.zip
+          test -f Golden-27-Android-App.zip
           mkdir -p extracted
-          unzip -q Familiar-Android-App.zip -d extracted
+          unzip -q Golden-27-Android-App.zip -d extracted
           SETTINGS_FILE="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
           if [ -z "$SETTINGS_FILE" ]; then
             echo "Could not find Gradle settings file in ZIP."
@@ -139,10 +139,10 @@ jobs:
           from pathlib import Path
           import re
           source = Path("app-source/golden_27.html").read_text()
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", source, re.S | re.I)
+          scripts = re.findall(r"<script>(.*?)</script>", source, re.S | re.I)
           if not scripts:
               raise SystemExit("No JavaScript script block found")
-          Path("/tmp/familiar-check.js").write_text("\\n".join(scripts))
+          Path("/tmp/familiar-check.js").write_text("\n".join(scripts))
           PY
           node --check /tmp/familiar-check.js
 
