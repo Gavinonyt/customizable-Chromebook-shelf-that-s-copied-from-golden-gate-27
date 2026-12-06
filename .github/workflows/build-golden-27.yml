@@ -1,17 +1,17 @@
-name: Build and Release Golden 27 APK
+name: Build and Release Familiar APK
 
 on:
   push:
     paths:
-      - ".github/workflows/build-golden-27.yml"
+      - ".github/workflows/build-familiar.yml"
       - "app-source/**"
-      - "Golden-27-Android-App.zip"
+      - "Familiar-Android-App.zip"
   workflow_dispatch:
     inputs:
       version:
         description: "Release version (numbers only, for example 1.0.0)"
         required: true
-        default: "1.0.2"
+        default: "1.1.0"
         type: string
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
     env:
-      RELEASE_VERSION: ${{ inputs.version || '1.0.2' }}
+      RELEASE_VERSION: ${{ inputs.version || '1.1.0' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -41,9 +41,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f Golden-27-Android-App.zip
+          test -f Familiar-Android-App.zip
           mkdir -p extracted
-          unzip -q Golden-27-Android-App.zip -d extracted
+          unzip -q Familiar-Android-App.zip -d extracted
           SETTINGS_FILE="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
           if [ -z "$SETTINGS_FILE" ]; then
             echo "Could not find Gradle settings file in ZIP."
@@ -52,7 +52,7 @@ jobs:
           fi
           echo "PROJECT_DIR=$(dirname "$SETTINGS_FILE")" >> "$GITHUB_ENV"
 
-      - name: Install redesigned Golden 27 activity source
+      - name: Install redesigned Familiar activity source
         shell: bash
         run: |
           set -euo pipefail
@@ -61,7 +61,7 @@ jobs:
           mkdir -p "$PROJECT_DIR/app/src/main/assets"
           cp app-source/golden_27.html "$PROJECT_DIR/app/src/main/assets/golden_27.html"
 
-      - name: Apply Golden 27 Apple-style app icon and release signing
+      - name: Apply Familiar Apple-style app icon and release signing
         shell: bash
         run: |
           set -euo pipefail
@@ -105,7 +105,7 @@ jobs:
           if [ -f "$APP_GRADLE" ]; then
             cat >> "$APP_GRADLE" <<'GRADLE'
 
-          // Golden 27 test-release signing: installable APK for direct testing.
+          // Familiar test-release signing: installable APK for direct testing.
           android {
               buildTypes {
                   release {
@@ -117,7 +117,7 @@ jobs:
           elif [ -f "$APP_KTS" ]; then
             cat >> "$APP_KTS" <<'KTS'
 
-          // Golden 27 test-release signing: installable APK for direct testing.
+          // Familiar test-release signing: installable APK for direct testing.
           android {
               buildTypes {
                   getByName("release") {
@@ -131,7 +131,7 @@ jobs:
             exit 1
           fi
 
-      - name: Validate Golden 27 JavaScript syntax
+      - name: Validate Familiar JavaScript syntax
         shell: bash
         run: |
           set -euo pipefail
@@ -142,9 +142,9 @@ jobs:
           scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", source, re.S | re.I)
           if not scripts:
               raise SystemExit("No JavaScript script block found")
-          Path("/tmp/golden-27-check.js").write_text("\\n".join(scripts))
+          Path("/tmp/familiar-check.js").write_text("\\n".join(scripts))
           PY
-          node --check /tmp/golden-27-check.js
+          node --check /tmp/familiar-check.js
 
       - name: Build signed release APK
         run: gradle -p "$PROJECT_DIR" assembleRelease --stacktrace
@@ -156,14 +156,14 @@ jobs:
           mkdir -p dist
           APK="$(find "$PROJECT_DIR" -type f -path '*/build/outputs/apk/release/*.apk' -print -quit)"
           test -n "$APK"
-          cp "$APK" "dist/Golden-27-v${RELEASE_VERSION}.apk"
+          cp "$APK" "dist/Familiar-v${RELEASE_VERSION}.apk"
           test -f README.md
           test -f assets/apple-logo.svg
 
       - name: Upload release APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Golden-27-v${{ env.RELEASE_VERSION }}-APK
+          name: Familiar-v${{ env.RELEASE_VERSION }}-APK
           path: dist/*.apk
           if-no-files-found: error
 
@@ -171,11 +171,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.RELEASE_VERSION }}
-          name: Golden 27 v${{ env.RELEASE_VERSION }}
+          name: Familiar v${{ env.RELEASE_VERSION }}
           target_commitish: main
           body_path: RELEASE_NOTES.md
           files: |
-            dist/Golden-27-v${{ env.RELEASE_VERSION }}.apk
+            dist/Familiar-v${{ env.RELEASE_VERSION }}.apk
             README.md
             assets/apple-logo.svg
           fail_on_unmatched_files: true
