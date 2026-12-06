@@ -1,0 +1,30 @@
+{
+  "name": "familiar-desktop",
+  "version": "1.2.0",
+  "description": "Familiar standalone desktop environment",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage deb"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "app.familiar.desktop",
+    "productName": "Familiar",
+    "files": [
+      "main.js",
+      "index.html",
+      "../app-source/golden_27.html"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility"
+    }
+  }
+}
