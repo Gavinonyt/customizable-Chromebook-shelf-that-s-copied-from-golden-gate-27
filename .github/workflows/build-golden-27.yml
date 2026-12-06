@@ -98,6 +98,7 @@ jobs:
           if "<queries>" not in s:
               queries = """\n    <queries>\n        <intent>\n            <action android:name="android.intent.action.MAIN" />\n            <category android:name="android.intent.category.LAUNCHER" />\n        </intent>\n    </queries>\n"""
               s = s.replace("</manifest>", queries + "</manifest>")
+          s = re.sub(r'android:label="[^"]+"', 'android:label="Familiar"', s, count=1)
           p.write_text(s)
           PY
           APP_GRADLE="$PROJECT_DIR/app/build.gradle"
